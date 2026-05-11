@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0a0f1a">
+  <title>情绪音乐馆</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0a0f1a 0%, #1a1f3a 50%, #0a0f1a 100%);
+      color: #ffffff;
+      min-height: 100vh;
+    }
+
+    .header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,15,26,0.95);
+      padding: 16px;
+      text-align: center;
+      border-bottom: 1px solid rgba(139,92,246,0.2);
+    }
+
+    .title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #fff;
+      text-shadow: 0 0 20px rgba(139,92,246,0.8);
+      letter-spacing: 2px;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: rgba(255,255,255,0.5);
+      margin-top: 4px;
+      letter-spacing: 3px;
+    }
+
+    .main { padding: 16px; padding-bottom: 90px; }
+
+    .card {
+      background: rgba(26,31,58,0.7);
+      border: 1px solid rgba(139,92,246,0.2);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .card-title-bar {
+      width: 4px;
+      height: 24px;
+      background: linear-gradient(to bottom, #8b5cf6, #6b21a8);
+      border-radius: 2px;
+    }
+
+    .card-title-text {
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .slider { margin-bottom: 20px; }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .slider-low { color: rgba(255,255,255,0.5); }
+    .slider-name { color: #8b5cf6; font-weight: 600; }
+    .slider-high { color: rgba(255,255,255,0.5); }
+
+    .slider-track {
+      position: relative;
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .slider-fill {
+      position: absolute;
+      top: 0; left: 0;
+      height: 100%;
+      background: linear-gradient(to right, #6b21a8, #8b5cf6);
+      border-radius: 4px;
+      transition: width 0.2s;
+    }
+
+    .slider-input {
+      position: absolute;
+      top: -8px; left: 0;
+      width: 100%;
+      height: 24px;
+      -webkit-appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .slider-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      background: linear-gradient(135deg, #8b5cf6, #6b21a8);
+      border-radius: 50%;
+      box-shadow: 0 0 15px rgba(139,92,246,0.6);
+      cursor: pointer;
+    }
+
+    .slider-value {
+      text-align: center;
+      font-size: 16px;
+      color: #8b5cf6;
+      font-weight: 600;
+    }
+
+    .select-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .select-item { display: flex; flex-direction: column; gap: 6px; }
+
+    .select-label {
+      font-size: 12px;
+      color: rgba(255,255,255,0.5);
+      text-transform: uppercase;
+    }
+
+    .select-input {
+      background: rgba(26,31,58,0.8);
+      border: 1px solid rgba(139,92,246,0.3);
+      border-radius: 8px;
+      padding: 10px 8px;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .btn-generate {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(to right, #6b21a8, #8b5cf6, #06b6d4);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 0 30px rgba(139,92,246,0.4);
+      border: none;
+      cursor: pointer;
+      margin: 20px 0;
+    }
+
+    .track-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .track-card {
+      background: rgba(26,31,58,0.7);
+      border: 1px solid rgba(139,92,246,0.2);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .track-cover {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #1a1f3a;
+    }
+
+    .track-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .track-info { flex: 1; min-width: 0; }
+
+    .track-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-artist {
+      font-size: 12px;
+      color: rgba(255,255,255,0.5);
+      margin-top: 2px;
+    }
+
+    .track-tag {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      background: rgba(107,33,168,0.3);
+      border-radius: 4px;
+      font-size: 11px;
+      color: #a78bfa;
+    }
+
+    .track-fav {
+      padding: 8px;
+      color: rgba(255,255,255,0.3);
+      cursor: pointer;
+    }
+
+    .track-fav.active { color: #ef4444; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(10,15,26,0.95);
+      border-top: 1px solid rgba(139,92,246,0.2);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-around;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 20px;
+      color: rgba(255,255,255,0.5);
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .nav-btn.active { color: #8b5cf6; }
+    .nav-btn svg { width: 24px; height: 24px; }
+    .nav-label { font-size: 12px; }
+
+    /* 弹窗 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 200;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal-content {
+      background: #0a0f1a;
+      border-radius: 24px 24px 0 0;
+      width: 100%;
+      max-width: 500px;
+      max-height: 70vh;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .modal-title-wrap { display: flex; align-items: center; gap: 12px; }
+
+    .modal-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6b21a8, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-title { font-size: 18px; font-weight: 600; color: #fff; }
+    .modal-subtitle { font-size: 12px; color: rgba(255,255,255,0.5); }
+
+    .modal-close {
+      padding: 8px;
+      color: rgba(255,255,255,0.6);
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .modal-body {
+      padding: 16px;
+      max-height: calc(70vh - 120px);
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .modal-btn {
+      width: 100%;
+      padding: 14px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 12px;
+      color: rgba(255,255,255,0.7);
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* 播放器 */
+    .player-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 200px);
+      padding: 32px 0;
+    }
+
+    .player-cover {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      overflow: hidden;
+      margin-bottom: 32px;
+      box-shadow: 0 0 60px rgba(139,92,246,0.3);
+    }
+
+    .player-cover-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid rgba(139,92,246,0.4);
+    }
+
+    .player-cover-inner.playing { animation: spin 8s linear infinite; }
+    .player-cover-inner img { width: 100%; height: 100%; object-fit: cover; }
+
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .player-title { font-size: 22px; font-weight: 600; color: #fff; margin-bottom: 8px; text-align: center; }
+    .player-artist { font-size: 16px; color: rgba(255,255,255,0.6); text-align: center; }
+
+    .player-progress { width: 100%; max-width: 320px; margin: 32px 0 8px; }
+    .progress-bar { height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; cursor: pointer; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(to right, #6b21a8, #8b5cf6); border-radius: 3px; transition: width 0.3s; }
+    .progress-time { display: flex; justify-content: space-between; font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 8px; }
+
+    .player-controls { display: flex; align-items: center; gap: 32px; margin: 24px 0; }
+
+    .control-btn {
+      padding: 12px;
+      color: rgba(255,255,255,0.6);
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .control-btn svg { width: 32px; height: 32px; }
+
+    .play-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6b21a8, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 40px rgba(139,92,246,0.5);
+      cursor: pointer;
+      border: none;
+    }
+
+    .play-btn svg { width: 32px; height: 32px; color: #fff; }
+
+    .volume-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      max-width: 320px;
+      margin-top: 16px;
+    }
+
+    .volume-btn {
+      padding: 8px;
+      color: rgba(255,255,255,0.6);
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .volume-btn svg { width: 24px; height: 24px; }
+
+    .volume-slider {
+      flex: 1;
+      height: 6px;
+      -webkit-appearance: none;
+      background: rgba(255,255,255,0.1);
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: linear-gradient(135deg, #8b5cf6, #6b21a8);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      color: rgba(255,255,255,0.4);
+    }
+
+    .empty-icon {
+      width: 80px;
+      height: 80px;
+      opacity: 0.3;
+      margin-bottom: 16px;
+    }
+
+    .empty-text { font-size: 14px; text-align: center; }
+
+    /* 收藏 */
+    .fav-page { padding: 16px; padding-bottom: 90px; }
+
+    .fav-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .fav-header-bar {
+      width: 4px;
+      height: 24px;
+      background: linear-gradient(to bottom, #ef4444, #ec4899);
+      border-radius: 2px;
+    }
+
+    .fav-header-title { font-size: 18px; font-weight: 600; color: #fff; }
+    .fav-count { font-size: 14px; color: rgba(255,255,255,0.4); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <h1 class="title">情绪音乐馆</h1>
+      <p class="subtitle">EMOTION MUSIC</p>
+    </header>
+
+    <main class="main">
+      <!-- 首页 -->
+      <div id="homePage">
+        <div class="card">
+          <div class="card-title">
+            <div class="card-title-bar"></div>
+            <span class="card-title-text">情绪调钮</span>
+          </div>
+          
+          <div class="slider">
+            <div class="slider-labels">
+              <span class="slider-low">慵懒</span>
+              <span class="slider-name">活力</span>
+              <span class="slider-high">活力</span>
+            </div>
+            <div class="slider-track">
+              <div class="slider-fill" id="energyFill" style="width:50%"></div>
+              <input type="range" class="slider-input" id="energySlider" min="0" max="100" value="50">
+            </div>
+            <div class="slider-value" id="energyValue">50</div>
+          </div>
+
+          <div class="slider">
+            <div class="slider-labels">
+              <span class="slider-low">冰冷</span>
+              <span class="slider-name">温暖</span>
+              <span class="slider-high">温暖</span>
+            </div>
+            <div class="slider-track">
+              <div class="slider-fill" id="warmthFill" style="width:50%"></div>
+              <input type="range" class="slider-input" id="warmthSlider" min="0" max="100" value="50">
+            </div>
+            <div class="slider-value" id="warmthValue">50</div>
+          </div>
+
+          <div class="slider">
+            <div class="slider-labels">
+              <span class="slider-low">简洁</span>
+              <span class="slider-name">复杂度</span>
+              <span class="slider-high">丰富</span>
+            </div>
+            <div class="slider-track">
+              <div class="slider-fill" id="complexityFill" style="width:50%"></div>
+              <input type="range" class="slider-input" id="complexitySlider" min="0" max="100" value="50">
+            </div>
+            <div class="slider-value" id="complexityValue">50</div>
+          </div>
+
+          <div class="slider">
+            <div class="slider-labels">
+              <span class="slider-low">忧郁</span>
+              <span class="slider-name">明亮</span>
+              <span class="slider-high">明朗</span>
+            </div>
+            <div class="slider-track">
+              <div class="slider-fill" id="brightnessFill" style="width:50%"></div>
+              <input type="range" class="slider-input" id="brightnessSlider" min="0" max="100" value="50">
+            </div>
+            <div class="slider-value" id="brightnessValue">50</div>
+          </div>
+
+          <div class="slider">
+            <div class="slider-labels">
+              <span class="slider-low">清醒</span>
+              <span class="slider-name">沉浸</span>
+              <span class="slider-high">沉浸</span>
+            </div>
+            <div class="slider-track">
+              <div class="slider-fill" id="immersionFill" style="width:50%"></div>
+              <input type="range" class="slider-input" id="immersionSlider" min="0" max="100" value="50">
+            </div>
+            <div class="slider-value" id="immersionValue">50</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <div class="card-title-bar"></div>
+            <span class="card-title-text">环境因素</span>
+          </div>
+          <div class="select-grid">
+            <div class="select-item">
+              <label class="select-label">天气</label>
+              <select class="select-input" id="weatherSelect">
+                <option value="sunny">晴朗</option>
+                <option value="cloudy">阴天</option>
+                <option value="rainy">雨天</option>
+                <option value="snowy">雪天</option>
+                <option value="stormy">雷暴</option>
+              </select>
+            </div>
+            <div class="select-item">
+              <label class="select-label">季节</label>
+              <select class="select-input" id="seasonSelect">
+                <option value="spring">春</option>
+                <option value="summer">夏</option>
+                <option value="autumn">秋</option>
+                <option value="winter">冬</option>
+              </select>
+            </div>
+            <div class="select-item">
+              <label class="select-label">MBTI</label>
+              <select class="select-input" id="mbtiSelect">
+                <option value="INTJ">INTJ</option>
+                <option value="INTP">INTP</option>
+                <option value="ENTJ">ENTJ</option>
+                <option value="ENTP">ENTP</option>
+                <option value="INFJ">INFJ</option>
+                <option value="INFP" selected>INFP</option>
+                <option value="ENFJ">ENFJ</option>
+                <option value="ENFP">ENFP</option>
+                <option value="ISTJ">ISTJ</option>
+                <option value="ISFJ">ISFJ</option>
+                <option value="ESTJ">ESTJ</option>
+                <option value="ESFJ">ESFJ</option>
+                <option value="ISTP">ISTP</option>
+                <option value="ISFP">ISFP</option>
+                <option value="ESTP">ESTP</option>
+                <option value="ESFP">ESFP</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-generate" id="generateBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+          </svg>
+          生成专属歌单
+        </button>
+
+        <div class="card">
+          <div class="card-title">
+            <div class="card-title-bar"></div>
+            <span class="card-title-text">为你推荐</span>
+          </div>
+          <div class="track-list" id="recommendList"></div>
+        </div>
+      </div>
+
+      <!-- 播放器 -->
+      <div id="playerPage" class="hidden">
+        <div class="player-page">
+          <div class="player-cover">
+            <div class="player-cover-inner" id="coverInner">
+              <img id="playerCoverImg" src="" alt="">
+            </div>
+          </div>
+          <h3 class="player-title" id="playerTitle">未选择歌曲</h3>
+          <p class="player-artist" id="playerArtist">点击上方歌曲开始播放</p>
+          <div class="player-progress">
+            <div class="progress-bar" id="progressBar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-time">
+              <span id="currentTime">0:00</span>
+              <span id="totalTime">0:00</span>
+            </div>
+          </div>
+          <div class="player-controls">
+            <button class="control-btn" id="rewindBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.333 4z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z"/>
+              </svg>
+            </button>
+            <button class="play-btn" id="playBtn">
+              <svg viewBox="0 0 24 24" fill="currentColor" id="playIcon">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+            </button>
+            <button class="control-btn" id="forwardBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11.933 12.8a1 1 0 000-1.6L6.6 7.2A1 1 0 005 8v8a1 1 0 001.6.8l5.333-4z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.933 12.8a1 1 0 000-1.6l-5.333-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.333-4z"/>
+              </svg>
+            </button>
+          </div>
+          <div class="volume-row">
+            <button class="volume-btn" id="volumeBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+              </svg>
+            </button>
+            <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.01" value="0.8">
+            <button class="track-fav" id="playerFavBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+                <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <audio id="audioPlayer"></audio>
+      </div>
+
+      <!-- 收藏 -->
+      <div id="favoritesPage" class="hidden">
+        <div class="fav-page">
+          <div class="fav-header">
+            <div class="fav-header-bar"></div>
+            <h2 class="fav-header-title">我的收藏</h2>
+            <span class="fav-count" id="favCount">(0)</span>
+          </div>
+          <div class="track-list" id="favoritesList"></div>
+        </div>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" id="navHome">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        </svg>
+        <span class="nav-label">首页</span>
+      </button>
+      <button class="nav-btn" id="navPlayer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+        </svg>
+        <span class="nav-label">播放</span>
+      </button>
+      <button class="nav-btn" id="navFavorites">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+        </svg>
+        <span class="nav-label">收藏</span>
+      </button>
+    </nav>
+
+    <!-- 歌单弹窗 -->
+    <div class="modal-overlay" id="playlistModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <div class="modal-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="modal-title">为你生成的歌单</h3>
+              <p class="modal-subtitle">基于当前情绪配置</p>
+            </div>
+          </div>
+          <button class="modal-close" id="closeModal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="track-list" id="modalTrackList"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn" id="closeModalBtn">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 音乐库 - 来自真实免费音乐资源
+    const musicLibrary = [
+      // === 古典/纯音乐 (来自 Archive.org Kevin MacLeod CC BY 3.0) ===
+      { id: 'classical-1', title: 'Canon in D Major', artist: 'Kevin MacLeod', category: 'classical', duration: 356, url: 'https://archive.org/details/Classical_Sampler-9615/Kevin_MacLeod_-_Canon_in_D_Major.mp3', coverUrl: 'https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=200&h=200&fit=crop', attributes: { energy: 40, warmth: 70, complexity: 60, brightness: 55, immersion: 75 } },
+      { id: 'classical-2', title: 'Prelude in C BWV 846', artist: 'Kevin MacLeod', category: 'classical', duration: 210, url: 'https://archive.org/details/Classical_Sampler-9615/Kevin_MacLeod_-_Prelude_in_C_-_BWV_846.mp3', coverUrl: 'https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=200&h=200&fit=crop', attributes: { energy: 25, warmth: 72, complexity: 55, brightness: 45, immersion: 88 } },
+      { id: 'classical-3', title: 'Cello Suite #1 Prelude', artist: 'Kevin MacLeod', category: 'classical', duration: 166, url: 'https://archive.org/details/Classical_Sampler-9615/Kevin_MacLeod_-_Cello_Suite_1_in_G_-_Prelude.mp3', coverUrl: 'https://images.unsplash.com/photo-1514119412350-e174d90d280e?w=200&h=200&fit=crop', attributes: { energy: 18, warmth: 75, complexity: 50, brightness: 35, immersion: 92 } },
+      { id: 'classical-4', title: 'The Endless', artist: 'Kevin MacLeod', category: 'classical', duration: 265, url: 'https://archive.org/details/Classical_Sampler-9615/Kevin_MacLeod_-_The_Endless.mp3', coverUrl: 'https://images.unsplash.com/photo-1465847899084-d164df4dedc6?w=200&h=200&fit=crop', attributes: { energy: 30, warmth: 68, complexity: 70, brightness: 40, immersion: 85 } },
+      { id: 'classical-5', title: 'Danse Macabre', artist: 'Kevin MacLeod', category: 'classical', duration: 258, url: 'https://archive.org/details/Classical_Sampler-9615/Kevin_MacLeod_-_Danse_Macabre.mp3', coverUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=200&h=200&fit=crop', attributes: { energy: 70, warmth: 35, complexity: 75, brightness: 45, immersion: 72 } },
+
+      // === 纯音乐/氛围音乐 (来自 Archive.org + Pixabay CC0) ===
+      { id: 'ambient-1', title: 'Inspiring Dreams', artist: 'Ambient', category: 'instrumental', duration: 140, url: 'https://cdn.pixabay.com/audio/2021/08/09/audio_dc39bde832.mp3', coverUrl: 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=200&h=200&fit=crop', attributes: { energy: 55, warmth: 78, complexity: 50, brightness: 75, immersion: 70 } },
+      { id: 'ambient-2', title: 'Summer Vibes', artist: 'Chill Pop', category: 'instrumental', duration: 195, url: 'https://cdn.pixabay.com/audio/2022/03/10/audio_cd61a9bb92.mp3', coverUrl: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=200&h=200&fit=crop', attributes: { energy: 85, warmth: 82, complexity: 45, brightness: 92, immersion: 58 } },
+      { id: 'ambient-3', title: 'Sunset Landscape', artist: 'Ambient', category: 'instrumental', duration: 148, url: 'https://cdn.pixabay.com/audio/2022/01/18/audio_acfe0b473e.mp3', coverUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=200&h=200&fit=crop', attributes: { energy: 45, warmth: 80, complexity: 48, brightness: 88, immersion: 72 } },
+      { id: 'ambient-4', title: 'A New Beginning', artist: 'Cinematic', category: 'instrumental', duration: 235, url: 'https://cdn.pixabay.com/audio/2022/05/27/audio_380498e064.mp3', coverUrl: 'https://images.unsplash.com/photo-1470225620780-d164df4dedc6?w=200&h=200&fit=crop', attributes: { energy: 60, warmth: 75, complexity: 55, brightness: 70, immersion: 78 } },
+      { id: 'ambient-5', title: 'Ambient Piano', artist: 'Relaxing', category: 'instrumental', duration: 180, url: 'https://cdn.pixabay.com/audio/2024/02/07/audio_05c7f7ae89.mp3', coverUrl: 'https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=200&h=200&fit=crop', attributes: { energy: 15, warmth: 85, complexity: 35, brightness: 50, immersion: 95 } },
+      { id: 'ambient-6', title: 'Peaceful Nature', artist: 'Nature', category: 'instrumental', duration: 165, url: 'https://cdn.pixabay.com/audio/2024/09/05/audio_bf2b77d5b5.mp3', coverUrl: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=200&h=200&fit=crop', attributes: { energy: 20, warmth: 72, complexity: 25, brightness: 60, immersion: 90 } },
+
+      // === 自然声音 (来自 Freesound.org CC0) ===
+      { id: 'nature-1', title: 'Rain Sound', artist: 'Freesound', category: 'nature', duration: 150, url: 'https://freesound.org/data/previews/325/325566_5434431-lq.mp3', coverUrl: 'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?w=200&h=200&fit=crop', attributes: { energy: 10, warmth: 40, complexity: 15, brightness: 20, immersion: 98 } },
+      { id: 'nature-2', title: 'Heavy Rain & Thunder', artist: 'Freesound', category: 'nature', duration: 240, url: 'https://freesound.org/data/previews/545/545250_9617050-lq.mp3', coverUrl: 'https://images.unsplash.com/photo-1605727216801-e27ce1d0cc28?w=200&h=200&fit=crop', attributes: { energy: 15, warmth: 35, complexity: 25, brightness: 15, immersion: 95 } },
+      { id: 'nature-3', title: 'Ocean Waves', artist: 'Freesound', category: 'nature', duration: 180, url: 'https://freesound.org/data/previews/463/463887_5121236-lq.mp3', coverUrl: 'https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=200&h=200&fit=crop', attributes: { energy: 12, warmth: 55, complexity: 12, brightness: 50, immersion: 97 } },
+      { id: 'nature-4', title: 'Forest Birds', artist: 'Freesound', category: 'nature', duration: 200, url: 'https://freesound.org/data/previews/144/144873_2394245-lq.mp3', coverUrl: 'https://images.unsplash.com/photo-1444464666168-49d633b86797?w=200&h=200&fit=crop', attributes: { energy: 18, warmth: 62, complexity: 20, brightness: 55, immersion: 93 } },
+      { id: 'nature-5', title: 'Fireplace Crackling', artist: 'Freesound', category: 'nature', duration: 300, url: 'https://freesound.org/data/previews/104/104035_951877-lq.mp3', coverUrl: 'https://images.unsplash.com/photo-1544427920-c49ccfb85579?w=200&h=200&fit=crop', attributes: { energy: 8, warmth: 90, complexity: 10, brightness: 35, immersion: 95 } },
+      { id: 'nature-6', title: 'Wind Through Trees', artist: 'Freesound', category: 'nature', duration: 180, url: 'https://freesound.org/data/previews/110/110015_1648170-lq.mp3', coverUrl: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=200&h=200&fit=crop', attributes: { energy: 10, warmth: 45, complexity: 18, brightness: 30, immersion: 94 } },
+
+      // === 流行/现代 (来自 Pixabay CC0) ===
+      { id: 'pop-1', title: 'Neon Lights', artist: 'Electronic', category: 'pop', duration: 180, url: 'https://cdn.pixabay.com/audio/2022/10/25/audio_946bc3eb9b.mp3', coverUrl: 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=200&h=200&fit=crop', attributes: { energy: 80, warmth: 55, complexity: 70, brightness: 85, immersion: 65 } },
+      { id: 'pop-2', title: 'Upbeat Energy', artist: 'Pop', category: 'pop', duration: 155, url: 'https://cdn.pixabay.com/audio/2023/08/07/audio_40a5a01cfb.mp3', coverUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=200&h=200&fit=crop', attributes: { energy: 90, warmth: 70, complexity: 55, brightness: 88, immersion: 55 } },
+      { id: 'pop-3', title: 'Happy Ukulele', artist: 'Cheerful', category: 'pop', duration: 130, url: 'https://cdn.pixabay.com/audio/2022/06/07/audio_b9f0de54e3.mp3', coverUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=200&h=200&fit=crop', attributes: { energy: 75, warmth: 85, complexity: 35, brightness: 90, immersion: 50 } },
+      { id: 'pop-4', title: 'Corporate Motivation', artist: 'Business', category: 'pop', duration: 120, url: 'https://cdn.pixabay.com/audio/2024/01/08/audio_dc39a8c36f.mp3', coverUrl: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=200&h=200&fit=crop', attributes: { energy: 70, warmth: 65, complexity: 45, brightness: 80, immersion: 60 } }
+    ];
+
+    const categoryLabels = { classical: '古典', instrumental: '纯音乐', pop: '流行', nature: '自然' };
+
+    // 状态
+    const state = {
+      emotion: { energy: 50, warmth: 50, complexity: 50, brightness: 50, immersion: 50 },
+      environment: { weather: 'sunny', season: 'spring', mbti: 'INFP' },
+      player: { currentTrack: null, isPlaying: false, progress: 0, volume: 0.8 },
+      favorites: [],
+      currentTab: 'home'
+    };
+
+    // DOM元素
+    const $ = id => document.getElementById(id);
+
+    // 推荐算法 - 更敏感的权重系统
+    function recommendTracks(emotion, env, limit = 4) {
+      const weatherW = { 
+        sunny: {b:25,e:10}, 
+        cloudy: {b:-15,i:15}, 
+        rainy: {i:25,w:15}, 
+        snowy: {b:-20,w:10,i:5}, 
+        stormy: {e:25,c:15,i:5} 
+      };
+      const seasonW = { 
+        spring: {b:15,w:15}, 
+        summer: {e:20,b:20}, 
+        autumn: {w:15,i:15}, 
+        winter: {w:25,i:10} 
+      };
+      const mbtiW = {
+        'INTJ': {c:20,i:15}, 'INTP': {c:25,i:10}, 'ENTJ': {e:20,b:15}, 'ENTP': {e:15,c:20},
+        'INFJ': {w:20,i:20}, 'INFP': {w:25,i:15}, 'ENFJ': {w:20,e:15}, 'ENFP': {e:25,w:15},
+        'ISTJ': {c:15,i:10}, 'ISFJ': {w:20,i:15}, 'ESTJ': {e:20,b:15}, 'ESFJ': {w:25,e:10},
+        'ISTP': {c:20,i:15}, 'ISFP': {w:15,i:20}, 'ESTP': {e:25,b:15}, 'ESFP': {e:30,w:15,b:15}
+      };
+
+      const adj = {...emotion};
+      const w = weatherW[env.weather] || {};
+      const s = seasonW[env.season] || {};
+      const m = mbtiW[env.mbti] || {};
+      Object.keys(w).forEach(k => {
+        const keyMap = {b:'brightness',e:'energy',w:'warmth',c:'complexity',i:'immersion'};
+        if(keyMap[k]) adj[keyMap[k]] = Math.max(0,Math.min(100,adj[keyMap[k]]+w[k]));
+      });
+      Object.keys(s).forEach(k => {
+        const keyMap = {b:'brightness',e:'energy',w:'warmth',c:'complexity',i:'immersion'};
+        if(keyMap[k]) adj[keyMap[k]] = Math.max(0,Math.min(100,adj[keyMap[k]]+s[k]));
+      });
+      Object.keys(m).forEach(k => {
+        const keyMap = {b:'brightness',e:'energy',w:'warmth',c:'complexity',i:'immersion'};
+        if(keyMap[k]) adj[keyMap[k]] = Math.max(0,Math.min(100,adj[keyMap[k]]+m[k]));
+      });
+
+      const keys = ['energy','warmth','complexity','brightness','immersion'];
+      const scored = musicLibrary.map(t => {
+        let diff = 0;
+        let categoryBonus = 0;
+        if(env.weather === 'rainy' && t.category === 'nature') categoryBonus = 30;
+        if(env.weather === 'sunny' && t.category === 'pop') categoryBonus = 25;
+        if(env.weather === 'stormy' && t.category === 'nature') categoryBonus = 35;
+        if(env.season === 'winter' && t.attributes.warmth > 70) categoryBonus += 20;
+        if(env.season === 'summer' && t.attributes.energy > 60) categoryBonus += 20;
+        if(env.season === 'autumn' && t.attributes.warmth > 60) categoryBonus += 15;
+        if(env.mbti && ['INFP','INFJ','ISFP'].includes(env.mbti) && t.attributes.immersion > 70) categoryBonus += 15;
+        if(env.mbti && ['ENFP','ENTP','ESFP'].includes(env.mbti) && t.attributes.energy > 70) categoryBonus += 15;
+        keys.forEach(k => diff += Math.abs(t.attributes[k] - adj[k]));
+        return {t, score: Math.max(0, 100 - diff/keys.length + categoryBonus)};
+      });
+      scored.sort((a,b) => b.score - a.score);
+      return scored.slice(0,limit).map(s => s.t);
+    }
+
+    // 创建歌曲卡片
+    function createTrackCard(track) {
+      const isFav = state.favorites.includes(track.id);
+      return `
+        <div class="track-card" onclick="playTrack('${track.id}')">
+          <div class="track-cover"><img src="${track.coverUrl}" alt="${track.title}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect fill=%22%231a1f3a%22 width=%22100%22 height=%22100%22/></svg>'"></div>
+          <div class="track-info">
+            <div class="track-title">${track.title}</div>
+            <div class="track-artist">${track.artist}</div>
+            <span class="track-tag">${categoryLabels[track.category]}</span>
+          </div>
+          <div class="track-fav ${isFav?'active':''}" onclick="event.stopPropagation();toggleFavorite('${track.id}')">
+            <svg viewBox="0 0 24 24" fill="${isFav?'currentColor':'none'}" stroke="currentColor" stroke-width="2" width="20" height="20">
+              <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+            </svg>
+          </div>
+        </div>
+      `;
+    }
+
+    // 更新推荐列表
+    function updateRecommendations() {
+      $('recommendList').innerHTML = recommendTracks(state.emotion, state.environment, 4).map(createTrackCard).join('');
+    }
+
+    // 播放歌曲
+    function playTrack(id) {
+      const track = musicLibrary.find(t => t.id === id);
+      if (!track) {
+        console.error('Track not found:', id);
+        return;
+      }
+      const audio = $('audioPlayer');
+      state.player.currentTrack = track;
+      state.player.isPlaying = true;
+      audio.src = track.url;
+      audio.volume = state.player.volume;
+      
+      audio.oncanplay = () => {
+        audio.play().catch(err => {
+          console.error('Play failed:', err);
+          showToast('点击播放按钮开始播放');
+        });
+      };
+      
+      audio.onerror = () => {
+        console.error('Audio load error for:', track.url);
+        showToast('音乐加载失败，请稍后重试');
+      };
+      
+      updatePlayerUI();
+      switchTab('player');
+    }
+    
+    function showToast(msg) {
+      const existing = document.querySelector('.toast');
+      if(existing) existing.remove();
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = msg;
+      toast.style.cssText = 'position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:rgba(139,92,246,0.9);color:#fff;padding:12px 24px;border-radius:8px;font-size:14px;z-index:1000;animation:fadeIn 0.3s';
+      document.body.appendChild(toast);
+      setTimeout(() => { toast.style.opacity='0'; toast.style.transition='opacity 0.3s'; setTimeout(()=>toast.remove(),300); }, 3000);
+    }
+
+    function updatePlayerUI() {
+      const track = state.player.currentTrack;
+      if (!track) {
+        $('playerTitle').textContent = '未选择歌曲';
+        $('playerArtist').textContent = '点击上方歌曲开始播放';
+        $('playerCoverImg').src = '';
+        return;
+      }
+      $('playerTitle').textContent = track.title;
+      $('playerArtist').textContent = track.artist;
+      $('playerCoverImg').src = track.coverUrl;
+      $('totalTime').textContent = formatTime(track.duration);
+      updatePlayIcon();
+      updateFavIcon();
+    }
+
+    function updatePlayIcon() {
+      $('playIcon').innerHTML = state.player.isPlaying
+        ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+        : '<path d="M8 5v14l11-7z"/>';
+    }
+
+    function updateFavIcon() {
+      const isFav = state.player.currentTrack && state.favorites.includes(state.player.currentTrack.id);
+      $('favIcon').setAttribute('fill', isFav ? 'currentColor' : 'none');
+      $('playerFavBtn').classList.toggle('active', isFav);
+    }
+
+    function formatTime(s) {
+      const m = Math.floor(s / 60);
+      const sec = Math.floor(s % 60);
+      return m + ':' + (sec < 10 ? '0' : '') + sec;
+    }
+
+    // 切换标签
+    function switchTab(tab) {
+      state.currentTab = tab;
+      $('homePage').classList.toggle('hidden', tab !== 'home');
+      $('playerPage').classList.toggle('hidden', tab !== 'player');
+      $('favoritesPage').classList.toggle('hidden', tab !== 'favorites');
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      $('nav' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+      if (tab === 'favorites') updateFavoritesList();
+    }
+
+    // 收藏
+    function toggleFavorite(id) {
+      const idx = state.favorites.indexOf(id);
+      if (idx > -1) {
+        state.favorites.splice(idx, 1);
+      } else {
+        state.favorites.push(id);
+      }
+      $('favCount').textContent = '(' + state.favorites.length + ')';
+      updateFavIcon();
+      updateRecommendations();
+    }
+
+    function updateFavoritesList() {
+      if (state.favorites.length === 0) {
+        $('favoritesList').innerHTML = `
+          <div class="empty-state">
+            <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+            <p class="empty-text">还没有收藏任何音乐<br><span style="opacity:0.5;font-size:12px">点击心形图标添加收藏</span></p>
+          </div>
+        `;
+      } else {
+        const tracks = musicLibrary.filter(t => state.favorites.includes(t.id));
+        $('favoritesList').innerHTML = tracks.map(createTrackCard).join('');
+      }
+    }
+
+    // 弹窗
+    function showPlaylistModal() {
+      const tracks = recommendTracks(state.emotion, state.environment, 3);
+      $('modalTrackList').innerHTML = tracks.map(createTrackCard).join('');
+      $('playlistModal').classList.add('show');
+      if(tracks.length > 0) {
+        setTimeout(() => playTrack(tracks[0].id), 300);
+      }
+    }
+
+    function hidePlaylistModal() {
+      $('playlistModal').classList.remove('show');
+    }
+
+    // 初始化
+    function init() {
+      // 滑块
+      ['energy','warmth','complexity','brightness','immersion'].forEach(key => {
+        const slider = $(key + 'Slider');
+        slider.addEventListener('input', e => {
+          state.emotion[key] = parseInt(e.target.value);
+          $(key + 'Fill').style.width = e.target.value + '%';
+          $(key + 'Value').textContent = e.target.value;
+          updateRecommendations();
+        });
+      });
+
+      // 选择器
+      $('weatherSelect').addEventListener('change', e => {
+        state.environment.weather = e.target.value;
+        updateRecommendations();
+      });
+      $('seasonSelect').addEventListener('change', e => {
+        state.environment.season = e.target.value;
+        updateRecommendations();
+      });
+      $('mbtiSelect').addEventListener('change', e => {
+        state.environment.mbti = e.target.value;
+        updateRecommendations();
+      });
+
+      // 生成歌单
+      $('generateBtn').addEventListener('click', showPlaylistModal);
+      $('closeModal').addEventListener('click', hidePlaylistModal);
+      $('closeModalBtn').addEventListener('click', hidePlaylistModal);
+      $('playlistModal').addEventListener('click', e => {
+        if (e.target === $('playlistModal')) hidePlaylistModal();
+      });
+
+      // 播放器控制
+      $('playBtn').addEventListener('click', () => {
+        if (state.player.currentTrack) {
+          if (state.player.isPlaying) {
+            $('audioPlayer').pause();
+          } else {
+            $('audioPlayer').play().catch(() => {});
+          }
+        }
+      });
+
+      $('rewindBtn').addEventListener('click', () => {
+        $('audioPlayer').currentTime = Math.max(0, $('audioPlayer').currentTime - 10);
+      });
+
+      $('forwardBtn').addEventListener('click', () => {
+        $('audioPlayer').currentTime = Math.min($('audioPlayer').duration, $('audioPlayer').currentTime + 10);
+      });
+
+      $('progressBar').addEventListener('click', e => {
+        if ($('audioPlayer').duration) {
+          const rect = $('progressBar').getBoundingClientRect();
+          const percent = (e.clientX - rect.left) / rect.width;
+          $('audioPlayer').currentTime = percent * $('audioPlayer').duration;
+        }
+      });
+
+      $('volumeSlider').addEventListener('input', e => {
+        state.player.volume = parseFloat(e.target.value);
+        $('audioPlayer').volume = state.player.volume;
+      });
+
+      $('volumeBtn').addEventListener('click', () => {
+        state.player.volume = state.player.volume > 0 ? 0 : 0.8;
+        $('volumeSlider').value = state.player.volume;
+        $('audioPlayer').volume = state.player.volume;
+      });
+
+      $('playerFavBtn').addEventListener('click', () => {
+        if (state.player.currentTrack) toggleFavorite(state.player.currentTrack.id);
+      });
+
+      // 音频事件
+      $('audioPlayer').addEventListener('timeupdate', () => {
+        if ($('audioPlayer').duration) {
+          const percent = ($('audioPlayer').currentTime / $('audioPlayer').duration) * 100;
+          $('progressFill').style.width = percent + '%';
+          $('currentTime').textContent = formatTime($('audioPlayer').currentTime);
+        }
+      });
+
+      $('audioPlayer').addEventListener('play', () => {
+        state.player.isPlaying = true;
+        updatePlayIcon();
+        $('coverInner').classList.add('playing');
+      });
+
+      $('audioPlayer').addEventListener('pause', () => {
+        state.player.isPlaying = false;
+        updatePlayIcon();
+        $('coverInner').classList.remove('playing');
+      });
+
+      $('audioPlayer').addEventListener('ended', () => {
+        state.player.isPlaying = false;
+        updatePlayIcon();
+        $('coverInner').classList.remove('playing');
+      });
+
+      // 导航
+      $('navHome').addEventListener('click', () => switchTab('home'));
+      $('navPlayer').addEventListener('click', () => switchTab('player'));
+      $('navFavorites').addEventListener('click', () => switchTab('favorites'));
+
+      // 初始加载
+      updateRecommendations();
+    }
+
+    // 启动
+    init();
+  </script>
+</body>
+</html>
